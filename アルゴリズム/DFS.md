@@ -1,3 +1,5 @@
+> スニペット：`inside` → [snippets](../STL/snippets.md)
+
 深さ優先探索（Depth First Search）。
 連結成分、到達可能性、グリッド探索、木の探索などで使う。
 

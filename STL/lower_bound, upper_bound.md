@@ -1,3 +1,4 @@
+> スニペット：`lb` / `ub` / `lbi` / `ubi` / `bounds` → [snippets](snippets.md)
 
 ソート済み配列から、条件を満たす要素の境界を二分探索で求める。
 
@@ -123,13 +124,15 @@ xと等しい要素は半開区間 `[left, right)` に存在する。
 
 境界の位置から、条件を満たす要素の個数を求められる。
 
-| 条件 | 範囲 | 個数 |
+### 1つの値を基準に数える
+
+| 条件 | インデックスの範囲 | 個数 |
 |---|---|---|
-| `a[i] < x` | `[0, left)` | `left` |
-| `a[i] <= x` | `[0, right)` | `right` |
-| `a[i] >= x` | `[left, n)` | `n - left` |
-| `a[i] > x` | `[right, n)` | `n - right` |
-| `a[i] == x` | `[left, right)` | `right - left` |
+| x未満 | `[0, left)` | `left` |
+| x以下 | `[0, right)` | `right` |
+| x以上 | `[left, n)` | `n - left` |
+| xより大きい | `[right, n)` | `n - right` |
+| xと等しい | `[left, right)` | `right - left` |
 
 ```cpp
 int less_than_x = left;
@@ -139,19 +142,118 @@ int greater_than_x = n - right;
 int equal_x = right - left;
 ```
 
-### L以上R以下の要素数
+### 値の範囲を指定して数える
 
-値が閉区間 `[L, R]` に含まれる要素を数える。
+LとRの間に存在する要素の個数を求める。
+
+以下では、`lower(x)` と `upper(x)` をそれぞれ
+lower_bound、upper_boundのインデックスとする。
 
 ```cpp
-int left = lower_bound(a.begin(), a.end(), L) - a.begin();
-int right = upper_bound(a.begin(), a.end(), R) - a.begin();
+auto lower = [&](ll x) -> int {
+    return lower_bound(a.begin(), a.end(), x) - a.begin();
+};
 
-int cnt = right - left;
+auto upper = [&](ll x) -> int {
+    return upper_bound(a.begin(), a.end(), x) - a.begin();
+};
 ```
 
-L <= R を前提とする。
+| 条件 | 値の範囲 | 個数 |
+|---|---|---|
+| L以上R以下 | `[L, R]` | `upper(R) - lower(L)` |
+| L以上R未満 | `[L, R)` | `lower(R) - lower(L)` |
+| Lより大きくR以下 | `(L, R]` | `upper(R) - upper(L)` |
+| Lより大きくR未満 | `(L, R)` | `lower(R) - upper(L)` |
 
+L < R を前提とする。
+
+L == R の場合、閉区間以外の個数は0になる。
+
+### 実装
+
+```cpp
+// L以上R以下
+int cnt = upper(R) - lower(L);
+
+// L以上R未満
+int cnt = lower(R) - lower(L);
+
+// Lより大きくR以下
+int cnt = upper(R) - upper(L);
+
+// Lより大きくR未満
+int cnt = lower(R) - upper(L);
+```
+
+※それぞれ独立した使用例。
+
+### 覚え方
+
+左端の境界をl、右端の境界をrとする。
+
+| 境界 | 条件 | 使用する関数 |
+|---|---|---|
+| 左端 | L以上 | `lower(L)` |
+| 左端 | Lより大きい | `upper(L)` |
+| 右端 | R以下 | `upper(R)` |
+| 右端 | R未満 | `lower(R)` |
+
+個数は常に `r - l` で求める。
+
+インデックスの範囲を半開区間 `[l, r)` として取得するため、
+個数計算では `+1` や `-1` をする必要はない。
+
+### 使用例
+
+```cpp
+vector<int> a = {1, 2, 2, 3, 4, 4, 5};
+int L = 2;
+int R = 4;
+```
+
+| 条件 | 該当する要素 | 個数 |
+|---|---|---|
+| L以上R以下 | 2, 2, 3, 4, 4 | 5 |
+| L以上R未満 | 2, 2, 3 | 3 |
+| Lより大きくR以下 | 3, 4, 4 | 3 |
+| Lより大きくR未満 | 3 | 1 |
+
+### 応用：Ghost Ants
+
+右向きの蟻の座標をx、左向きの蟻の座標をyとする。
+
+すれ違う条件は、
+
+`x < y <= x + 2 * t`
+
+左向きの蟻の座標をzerosにまとめてソートしておく。
+
+```cpp
+sort(zeros.begin(), zeros.end());
+
+int l = upper_bound(zeros.begin(), zeros.end(), x)
+        - zeros.begin();
+
+int r = upper_bound(zeros.begin(), zeros.end(), x + 2 * t)
+        - zeros.begin();
+
+ans += r - l;
+```
+
+xより大きく、x + 2 * t 以下の要素を数えるため、
+両方ともupper_boundを使用する。
+
+例題：
+[ABC360 D - Ghost Ants](https://atcoder.jp/contests/abc360/tasks/abc360_d)
+
+### 注意点
+
+- 二分探索の前にソートされていることを確認する。
+- 数えたい値の範囲を不等式で書く。
+- 左右それぞれの端点を含むか確認する。
+- 個数計算では境界の差を取るため、±1は不要。
+- 組み合わせの総数を数える場合はオーバーフローに注意する。
 ## 境界条件
 
 lower_bound / upper_boundは、該当する値が存在しなければ

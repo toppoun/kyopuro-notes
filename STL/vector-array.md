@@ -1,3 +1,4 @@
+> スニペット：`vin` → [snippets](snippets.md)
 
 # vector 基本
 

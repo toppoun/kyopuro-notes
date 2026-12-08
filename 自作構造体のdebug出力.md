@@ -1,3 +1,4 @@
+> スニペット：`os` → [snippets](STL/snippets.md)
 
 ## 基本
 atc-rsの `<atc/debug.hpp>` は、`operator<<` を定義することで自作構造体も表示できる。

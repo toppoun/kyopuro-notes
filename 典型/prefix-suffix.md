@@ -1,3 +1,4 @@
+> スニペット：`rep` / `rrep` → [snippets](../STL/snippets.md)
 
 ## 概要
 

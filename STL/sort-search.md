@@ -1,3 +1,4 @@
+> スニペット：`all` / `rall` → [snippets](snippets.md)
 
 # sort
 
