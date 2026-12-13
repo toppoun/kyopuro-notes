@@ -698,5 +698,6 @@ cout << ans << '\n';
 
 - [BFS](BFS.md)
 - [DFS](DFS.md)
-- トポロジカルソート
+- [トポロジカルソート](トポロジカルソート（Topological%20Sort）.md)
 - [ダブリング](../テクニック/ダブリング（Doubling）.md)
+- [逆向きグラフ](逆向きグラフ（Reverse%20Graph）.md)

@@ -17,7 +17,6 @@
 - [便利関数](STL/便利関数.md)
 - [ラムダ式](STL/ラムダ式.md)
 - [snippets（VS Code スニペット）](STL/snippets.md)
-- [PythonからC++対応](PythonからC++対応.md)
 
 ## グラフ
 
@@ -27,6 +26,10 @@
 - [ダイクストラ法](分野/グラフ/ダイクストラ法.md)
 - [ワーシャルフロイド法](分野/グラフ/ワーシャルフロイド法.md)
 - [関数グラフ（Functional Graph）](分野/グラフ/関数グラフ（Functional%20Graph）.md)
+- [逆向きグラフ（Reverse Graph）](分野/グラフ/逆向きグラフ（Reverse%20Graph）.md)
+- [トポロジカルソート（Topological Sort）](分野/グラフ/トポロジカルソート（Topological%20Sort）.md)
+- [閉路検出（Cycle Detection）](分野/グラフ/閉路検出（Cycle%20Detection）.md)
+- [二部グラフ（Bipartite Graph）](分野/グラフ/二部グラフ（Bipartite%20Graph）.md)
 
 ## 木
 
@@ -41,6 +44,9 @@
 - [尺取り法](分野/配列・区間/尺取り法.md)
 - [prefix-suffix](分野/配列・区間/prefix-suffix.md)
 - [座標圧縮](分野/配列・区間/座標圧縮.md)
+- [循環配列（Circular Array）](分野/配列・区間/循環配列（Circular%20Array）.md)
+- [区間マージ（Interval Merge）](分野/配列・区間/区間マージ（Interval%20Merge）.md)
+- [区間スケジューリング（Interval Scheduling）](分野/配列・区間/区間スケジューリング（Interval%20Scheduling）.md)
 
 ## データ構造
 
@@ -49,6 +55,7 @@
 - [Segtree（セグメント木）](分野/データ構造/Segtree（セグメント木）.md)
 - [Lazy Segtree（遅延セグメント木）](分野/データ構造/Lazy%20Segtree（遅延セグメント木）.md)
 - [Fenwick Tree（BIT)](分野/データ構造/Fenwick%20Tree（BIT%29.md)
+- [動的な頻度管理](分野/データ構造/動的な頻度管理.md)
 
 ## グリッド
 
@@ -56,6 +63,7 @@
 - [2次元累積和](分野/グリッド/2次元累積和.md)
 - [2次元imos法](分野/グリッド/2次元imos法.md)
 - [グリッドの行・列・対角線](分野/グリッド/グリッドの行・列・対角線.md)
+- [グリッドの回転・反転](分野/グリッド/グリッドの回転・反転.md)
 
 ## 探索
 
@@ -64,12 +72,14 @@
 - [bit全探索](分野/探索/bit全探索.md)
 - [部分集合和の列挙](分野/探索/部分集合和の列挙.md)
 - [バックトラック](分野/探索/バックトラック.md)
+- [貪欲マッチング（Greedy Matching）](分野/探索/貪欲マッチング（Greedy%20Matching）.md)
 
 ## DP
 
 - [分野の実装一覧](分野/DP/DPの実装一覧.md)
 - [DP](分野/DP/DP.md)
 - [メモ化再帰](分野/DP/メモ化再帰.md)
+- [ナップサックDP（Knapsack DP）](分野/DP/ナップサックDP（Knapsack%20DP）.md)
 
 ## 文字列
 
@@ -78,6 +88,7 @@
 - [Manacher法（回文）](分野/文字列/Manacher法（回文）.md)
 - [文字カウント](分野/文字列/文字カウント.md)
 - [ランレングス圧縮](分野/文字列/ランレングス圧縮.md)
+- [次の出現位置の前計算](分野/文字列/次の出現位置の前計算.md)
 
 ## 数学
 
@@ -95,6 +106,9 @@
 - [bit操作](分野/テクニック/bit操作.md)
 - [合計保存の均等化](分野/テクニック/合計保存の均等化.md)
 - [ダブリング（Doubling）](分野/テクニック/ダブリング（Doubling）.md)
+- [ペアの数え上げ](分野/テクニック/ペアの数え上げ.md)
+- [差分更新](分野/テクニック/差分更新.md)
+- [オフラインクエリ（Offline Query）](分野/テクニック/オフラインクエリ（Offline%20Query）.md)
 
 ## よく検索する語
 
@@ -109,7 +123,6 @@
 
 ## 実行テンプレート
 
-- [template.cpp](template.cpp)
 - [自作構造体のdebug出力](自作構造体のdebug出力.md)
 
 ## 問題と応用例
