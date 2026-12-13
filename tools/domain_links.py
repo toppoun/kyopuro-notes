@@ -1,8 +1,9 @@
-"""Update managed lists of registered solution notes in domain indexes."""
+"""Update managed lists in the archived solution-pattern indexes."""
 
 from collections import defaultdict
 import os
 from pathlib import Path
+from posixpath import normpath
 import re
 from unicodedata import normalize
 from urllib.parse import quote, unquote, urlsplit
@@ -12,6 +13,7 @@ BEGIN = "<!-- BEGIN AUTO: domain-solutions -->"
 END = "<!-- END AUTO: domain-solutions -->"
 LINK = r"\[((?:\\.|[^\]\\])+)\]\(([^()\r\n]+)\)"
 CATALOG = Path("管理") / "解法ノート一覧.md"
+PATTERNS = Path("問題") / "解法パターン"
 
 
 class DomainLinkError(Exception):
@@ -62,15 +64,21 @@ def registered_notes(vault, catalog, content):
             raise DomainLinkError(f"{location}に相対 Markdown リンクを1件記載してください。")
         label, link = match.groups()
         label = re.sub(r"\\([\\\[\]])", r"\1", label)
+        label_path = normpath(normalize("NFC", unquote(label)))
+        if label_path.startswith("分野/"):
+            raise DomainLinkError(
+                f"{location}の表示ラベルが旧形式のパスです。"
+                "解法名または問題/解法パターン内の正しいパスに修正してください。"
+            )
         target = markdown_target(catalog, link)
         if (
-            target is None or target.parent.parent != vault / "分野"
+            target is None or target.parent.parent != vault / PATTERNS
             or "#" in link or "?" in link
             or target.stem == target.parent.name
             or target.resolve() != target or not target.is_file()
         ):
-            raise DomainLinkError(f"{location}のリンク先が分野内の解法ノートではありません。")
-        if label.startswith("分野/") and normalize("NFC", unquote(label)) != normalize(
+            raise DomainLinkError(f"{location}のリンク先が問題/解法パターン内の解法ノートではありません。")
+        if label_path.startswith(PATTERNS.as_posix() + "/") and label_path != normalize(
             "NFC", target.relative_to(vault).as_posix()
         ):
             raise DomainLinkError(f"{location}の表示上の保存先とリンク先が一致しません。")
@@ -130,7 +138,7 @@ def plan_domain_links(vault, catalog, content):
     groups = registered_notes(vault, catalog, content.decode("utf-8"))
     updates = []
     managed = set()
-    for folder in sorted((vault / "分野").glob("*/")):
+    for folder in sorted((vault / PATTERNS).glob("*/")):
         index = folder / f"{folder.name}.md"
         if not index.is_file() or index.resolve() != index:
             continue

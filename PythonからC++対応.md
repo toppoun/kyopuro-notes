@@ -14,7 +14,7 @@ Pythonで覚えた操作をC++で探すためのメモ。
 | `itertools.permutations` | `next_permutation` |
 
 ## bisect
-詳しくは [[STL/sort-search#lower_bound / upper_bound]]。
+詳しくは [lower_bound / upper_bound](STL/lower_bound,%20upper_bound.md#基本)。
 
 ## heapq
 Pythonの `heapq` は最小ヒープ。C++では次。

@@ -142,4 +142,4 @@ char c = '0' + x;
 
 ## 関連
 - [[STL/sort-search]]
-- [[Manacher法（回文）]]
+- [Manacher法（回文）](../分野/文字列/Manacher法（回文）.md)

@@ -303,8 +303,8 @@ atcのdebug.hppで自作構造体を出力する際に使える。
 - [sort-search](sort-search.md)：`all`, `rall`
 - [lower_bound, upper_bound](lower_bound,%20upper_bound.md)：`lb`, `ub`, `lbi`, `ubi`, `bounds`
 - [vector-array](vector-array.md)：`vin`
-- [BFS](../アルゴリズム/BFS.md)：`inside`
-- [DFS](../アルゴリズム/DFS.md)：`inside`
-- [二分探索（答えを探すタイプ）](../アルゴリズム/二分探索（答えを探すタイプ）.md)：`lambda`, `bounds`
-- [prefix-suffix](../典型/prefix-suffix.md)：`rep`, `rrep`
+- [BFS](../分野/グラフ/BFS.md)：`inside`
+- [DFS](../分野/グラフ/DFS.md)：`inside`
+- [二分探索（答えを探すタイプ）](../分野/探索/二分探索（答えを探すタイプ）.md)：`lambda`, `bounds`
+- [prefix-suffix](../分野/配列・区間/prefix-suffix.md)：`rep`, `rrep`
 - [自作構造体のdebug出力](../自作構造体のdebug出力.md)：`os`

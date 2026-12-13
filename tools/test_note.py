@@ -157,24 +157,24 @@ class DomainLinksTests(InboxFixture, unittest.TestCase):
         before = f"# 文字列\n\n手書きの説明\n\n{begin}\n"
         after = f"{end}\n\n手書きの追記\n"
         index = self.write(
-            "分野/文字列/文字列.md",
+            "問題/解法パターン/文字列/文字列.md",
             before + "\n- [古い項目](古い項目.md)\n\n" + after,
         )
         for name in ("Z", "A #1", "B"):
-            self.write(f"分野/文字列/{name}.md", f"# {name}\n")
-        self.write("分野/木/木の走査.md", "# 木の走査\n")
-        self.write("分野/整数/整数の集計.md", "# 整数の集計\n")
-        unmanaged = self.write("分野/整数/整数.md", "# 整数\n")
+            self.write(f"問題/解法パターン/文字列/{name}.md", f"# {name}\n")
+        self.write("問題/解法パターン/木/木の走査.md", "# 木の走査\n")
+        self.write("問題/解法パターン/整数/整数の集計.md", "# 整数の集計\n")
+        unmanaged = self.write("問題/解法パターン/整数/整数.md", "# 整数\n")
         proposals = self.write(
             "管理/追加候補.md",
-            "## B\n\n- 状態　作成済み\n- 主分野・保存先　[B](../分野/文字列/B.md)\n",
+            "## B\n\n- 状態　作成済み\n- 主分野・保存先　[B](../問題/解法パターン/文字列/B.md)\n",
         )
         catalog = self.write_catalog(
-            self.link("Z", "../分野/文字列/Z.md"),
-            self.link("A #1", "../分野/文字列/A%20%231.md"),
-            self.link("Zの再登録", "../分野/文字列/./Z.md"),
-            self.link("木の走査", "../分野/木/木の走査.md"),
-            self.link("整数の集計", "../分野/整数/整数の集計.md"),
+            self.link("Z", "../問題/解法パターン/文字列/Z.md"),
+            self.link("A #1", "../問題/解法パターン/文字列/A%20%231.md"),
+            self.link("Zの再登録", "../問題/解法パターン/文字列/./Z.md"),
+            self.link("木の走査", "../問題/解法パターン/木/木の走査.md"),
+            self.link("整数の集計", "../問題/解法パターン/整数/整数の集計.md"),
         )
         self.assertIn("整数, 木", self.cli("sync-domain-links").stdout)
         self.assertEqual(
@@ -182,17 +182,19 @@ class DomainLinksTests(InboxFixture, unittest.TestCase):
             before + "\n- [A #1](A%20%231.md)\n- [Z](Z.md)\n\n" + after,
         )
         original_mtime = index.stat().st_mtime_ns
-        self.assertIn("0件", self.cli("sync-domain-links").stdout)
+        rerun = self.cli("sync-domain-links").stdout
+        self.assertIn("0件", rerun)
+        self.assertIn("管理領域のある入口が見つからない分野は 整数, 木", rerun)
         self.assertEqual(index.stat().st_mtime_ns, original_mtime)
 
         proposals.unlink()
         with catalog.open("ab") as stream:
-            stream.write(self.link("B", "../分野/文字列/B.md").encode("utf-8"))
+            stream.write(self.link("B", "../問題/解法パターン/文字列/B.md").encode("utf-8"))
         self.assertIn("1件", self.cli("sync-domain-links").stdout)
         self.assertIn(b"- [B](B.md)\n", index.read_bytes())
         self.assertIn("0件", self.cli("sync-domain-links").stdout)
         self.assertEqual(unmanaged.read_text(encoding="utf-8"), "# 整数\n")
-        self.assertFalse((self.root / "分野/木/木.md").exists())
+        self.assertFalse((self.root / "問題/解法パターン/木/木.md").exists())
         self.assertFalse(self.source.parent.exists())
         self.assertFalse(self.view.exists())
 
@@ -200,16 +202,16 @@ class DomainLinksTests(InboxFixture, unittest.TestCase):
         manual = (
             "# 文字列\r\n\r\n"
             "- [手動で参照](./A%20B.md#節)\r\n"
-            "- [[分野/文字列/C|別名]]\r\n"
+            "- [[問題/解法パターン/文字列/C|別名]]\r\n"
             "- [Unicodeの別表記](か\u3099.md)\r\n\r\n"
             "```md\r\n- [記法の例](D.md)\r\n```\r\n\r\n"
         )
-        index = self.write("分野/文字列/文字列.md", manual + f"{self.BEGIN}\r\n\r\n{self.END}")
+        index = self.write("問題/解法パターン/文字列/文字列.md", manual + f"{self.BEGIN}\r\n\r\n{self.END}")
         before_mode = index.stat().st_mode
         for name in ("A B", "C", "D", "が"):
-            self.write(f"分野/文字列/{name}.md", "# 解法\n")
+            self.write(f"問題/解法パターン/文字列/{name}.md", "# 解法\n")
         self.write_catalog(*(
-            self.link(name, f"../分野/文字列/{link}.md")
+            self.link(name, f"../問題/解法パターン/文字列/{link}.md")
             for name, link in (("A B", "A%20B"), ("C", "C"), ("D", "D"), ("が", "が"))
         ))
         self.cli("sync-domain-links")
@@ -219,18 +221,64 @@ class DomainLinksTests(InboxFixture, unittest.TestCase):
         )
         self.assertEqual(index.stat().st_mode, before_mode)
 
+    def test_sync_ignores_technical_indexes_and_keeps_pattern_notes_separate(self):
+        content = f"# 文字列\n\n{self.BEGIN}\n\n{self.END}\n"
+        legacy = self.write("問題/解法パターン/文字列/文字列.md", content)
+        self.write("問題/解法パターン/文字列/探索（API).md", "# 応用例\n")
+        technical = self.write("分野/文字列/文字列.md", content)
+        self.write("分野/文字列/探索（API).md", "# 汎用技術\n")
+        self.write_catalog(self.link("探索（API)", "../問題/解法パターン/文字列/探索（API%29.md"))
+
+        self.assertIn("1件", self.cli("sync-domain-links").stdout)
+        self.assertIn("- [探索（API)](探索（API%29.md)", legacy.read_text(encoding="utf-8"))
+        self.assertEqual(technical.read_text(encoding="utf-8"), content)
+        rerun = self.cli("sync-domain-links").stdout
+        self.assertIn("0件", rerun)
+        self.assertNotIn("管理領域のある入口が見つからない分野", rerun)
+
+    def test_sync_rejects_legacy_path_labels_before_writing(self):
+        content = f"# 配列\n\n{self.BEGIN}\n\n{self.END}\n"
+        index = self.write("問題/解法パターン/配列/配列.md", content)
+        self.write("問題/解法パターン/配列/分野別の集計.md", "# 分野別の集計\n")
+        target = "../問題/解法パターン/配列/分野別の集計.md"
+        for label in (
+            "分野/配列/別の解法.md",
+            "分野/配列/分野別の集計.md",
+            "分野%2F配列/分野別の集計.md",
+            "./分野/配列/別の解法.md",
+            ".%2F作業用/../分野/配列/分野別の集計.md",
+        ):
+            with self.subTest(label=label):
+                self.write_catalog(self.link(label, target))
+                error = self.cli("sync-domain-links", code=1).stderr
+                self.assertIn("解法ノート一覧.mdの3行目", error)
+                self.assertIn("解法名または問題/解法パターン内の正しいパス", error)
+                self.assertEqual(index.read_bytes(), content.encode("utf-8"))
+
+        self.write_catalog(self.link("分野別の集計", target))
+        self.assertIn("1件", self.cli("sync-domain-links").stdout)
+        for label in (
+            "問題/解法パターン/配列/分野別の集計.md",
+            "./問題/解法パターン/配列/./分野別の集計.md",
+            "問題/解法パターン/文字列/../配列/分野別の集計.md",
+        ):
+            with self.subTest(label=label):
+                self.write_catalog(self.link(label, target))
+                self.assertIn("0件", self.cli("sync-domain-links").stdout)
+
     def test_sync_rejects_wrong_missing_or_non_solution_targets_before_writing(self):
         content = f"# 配列\n\n{self.BEGIN}\n\n{self.END}\n"
-        index = self.write("分野/配列/配列.md", content)
-        self.write("分野/配列/OK.md", "# OK\n")
-        self.write("アルゴリズム/外部.md", "# 外部\n")
-        valid = self.link("OK", "../分野/配列/OK.md")
+        index = self.write("問題/解法パターン/配列/配列.md", content)
+        self.write("問題/解法パターン/配列/OK.md", "# OK\n")
+        self.write("分野/配列・区間/外部.md", "# 汎用技術\n")
+        valid = self.link("OK", "../問題/解法パターン/配列/OK.md")
         for name, path in (
-            ("欠落", "../分野/配列/欠落.md"),
-            ("外部", "../アルゴリズム/外部.md"),
-            ("入口", "../分野/配列/配列.md"),
-            ("分野/グラフ/OK.md", "../分野/配列/OK.md"),
-            ("節", "../分野/配列/OK.md#節"),
+            ("欠落", "../問題/解法パターン/配列/欠落.md"),
+            ("分野ノート", "../分野/配列・区間/外部.md"),
+            ("入口", "../問題/解法パターン/配列/配列.md"),
+            ("問題/解法パターン/グラフ/OK.md", "../問題/解法パターン/配列/OK.md"),
+            ("./問題/解法パターン/グラフ/OK.md", "../問題/解法パターン/配列/OK.md"),
+            ("節", "../問題/解法パターン/配列/OK.md#節"),
         ):
             with self.subTest(name=name):
                 self.write_catalog(valid, self.link(name, path))
@@ -247,14 +295,14 @@ class DomainLinksTests(InboxFixture, unittest.TestCase):
         ):
             with self.subTest(markers=markers):
                 original = f"# 文字列\n\n{markers}\n"
-                index = self.write("分野/文字列/文字列.md", original)
+                index = self.write("問題/解法パターン/文字列/文字列.md", original)
                 self.cli("sync-domain-links", code=1)
                 self.assertEqual(index.read_text(encoding="utf-8"), original)
 
     def test_sync_preserves_existing_list_if_catalog_is_missing_or_malformed(self):
         content = f"# 配列\n\n{self.BEGIN}\n\n- [OK](OK.md)\n\n{self.END}\n"
-        index = self.write("分野/配列/配列.md", content)
-        self.write("分野/配列/OK.md", "# OK\n")
+        index = self.write("問題/解法パターン/配列/配列.md", content)
+        self.write("問題/解法パターン/配列/OK.md", "# OK\n")
         self.cli("sync-domain-links", code=1)
         self.assertEqual(index.read_text(encoding="utf-8"), content)
         for bad_catalog in ("", "# 間違った見出し\n", "# 解法ノート一覧\n\n- [[OK]]\n"):

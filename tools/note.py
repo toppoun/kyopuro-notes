@@ -444,14 +444,14 @@ def sync_domain_links():
     written = 0
     for index, before, after in updates:
         if catalog.read_bytes() != original or index.resolve() != index:
-            raise DomainLinkError("解法ノート一覧または分野入口が編集中に変更されました。再実行してください。")
+            raise DomainLinkError("解法ノート一覧または解法パターン入口が編集中に変更されました。再実行してください。")
         current = index.read_bytes()
         if current not in (before, after):
-            raise DomainLinkError("解法ノート一覧または分野入口が編集中に変更されました。再実行してください。")
+            raise DomainLinkError("解法ノート一覧または解法パターン入口が編集中に変更されました。再実行してください。")
         if current != after:
             atomic_write(index, after, index.parent, mode=stat.S_IMODE(index.stat().st_mode))
             written += 1
-    print(f"分野入口 {written}件を更新しました。")
+    print(f"解法パターン入口 {written}件を更新しました。")
     if unmanaged:
         print(f"管理領域のある入口が見つからない分野は {', '.join(unmanaged)} です。")
     return 0
@@ -510,7 +510,7 @@ def main():
     resolve.add_argument("--accept-source-change", action="store_true", help="変更後のソースを新しい版として採用")
     commands.add_parser("list", help="未整理URLとローカルソースの取得状態を表示")
     commands.add_parser("rebuild", help="Inbox.mdを原本から再生成")
-    commands.add_parser("sync-domain-links", help="解法ノート一覧を分野入口の管理領域に同期")
+    commands.add_parser("sync-domain-links", help="解法ノート一覧を解法パターン入口の管理領域に同期")
     args = parser.parse_args()
     try:
         return run_command(args)
