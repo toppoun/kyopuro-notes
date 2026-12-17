@@ -561,6 +561,7 @@ Nを頂点数、Mを辺数とする。
 
 - [グラフの実装一覧](グラフの実装一覧.md)
 - [DFS](DFS.md)
+- [経路復元](経路復元.md)
 - [トポロジカルソート](トポロジカルソート（Topological%20Sort）.md)
 - [関数グラフ](関数グラフ（Functional%20Graph）.md)
 - [Union-Find](../データ構造/Union-Find.md)
