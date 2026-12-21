@@ -325,9 +325,11 @@ auto right = ranges::upper_bound(a, x);
 
 ### インデックスの取得
 
+昇順配列のインデックス取得・個数計算には常設テンプレートを優先する。
+
 ```cpp
-int l = ranges::lower_bound(a, x) - a.begin();
-int r = ranges::upper_bound(a, x) - a.begin();
+int l = lower(a, x);
+int r = upper(a, x);
 ```
 
 | 条件 | インデックス |
@@ -363,7 +365,7 @@ auto it = ranges::lower_bound(
 
 計算量：O(log N) ※vectorの場合
 
-set・mapではコンテナ自身のメンバ関数を使用する。
+set・multiset・mapではコンテナ自身のメンバ関数を使用する。
 
 ## ソート済み判定
 
@@ -427,7 +429,7 @@ auto [l, r] = ranges::unique(b);
 b.erase(l, r);
 
 for (auto& x : a) {
-    x = ranges::lower_bound(b, x) - b.begin();
+    x = lower(b, x);
 }
 ```
 
@@ -655,6 +657,6 @@ ranges::toは標準ライブラリの対応状況に注意する。
 
 - STL/便利関数
 - STL/sort-search
-- STL/lower_bound, upper_bound
+- [lower_bound, upper_bound](lower_bound,%20upper_bound.md)
 - STL/ラムダ式
 - STL/pair-tuple

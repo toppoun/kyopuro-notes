@@ -69,7 +69,9 @@ if (it != a.end()) {
 
 # binary_search
 
-存在するかだけ欲しいとき。
+昇順ソート済みの配列で存在するかだけ欲しいとき。
+
+インデックス取得・個数計算には常設テンプレートの `lower(a, x)` / `upper(a, x)` を優先する。
 
 ```cpp
 bool exists = binary_search(a.begin(), a.end(), x);
@@ -123,6 +125,7 @@ sort(a.begin() + 2, a.begin() + 5);
 これなら一部分だけ処理できる。
 
 ## 関連
+- [lower_bound, upper_bound](lower_bound,%20upper_bound.md)
 - [[STL/vector-array]]
 - [[STL/string]]
 - [[STL/set-map]]

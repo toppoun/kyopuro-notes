@@ -17,7 +17,6 @@ VS Codeで使用する競技プログラミング用のC++スニペット。
 | `ub` | upper_boundのイテレータ |
 | `lbi` | lower_boundのインデックス |
 | `ubi` | upper_boundのインデックス |
-| `bounds` | lower / upper関数の定義 |
 | `lambda` | ラムダ式 |
 | `inside` | グリッドの範囲判定 |
 | `os` | 自作構造体の出力演算子 |
@@ -109,6 +108,9 @@ for (auto& x : a) cin >> x;
 
 探索対象は昇順ソート済みであること。
 
+配列のインデックス取得・個数計算には常設テンプレートの `lower(a, x)` / `upper(a, x)` を優先する。旧 `bounds` のラムダ定義は不要。
+`set` / `multiset` ではメンバ関数を使う。
+
 ### lb / ub
 
 イテレータを取得する。
@@ -142,53 +144,6 @@ upper_bound(v.begin(), v.end(), x)
 | x以下の最大値 | `ubi` から1を引く |
 
 取得したインデックスが有効な範囲にあるか確認する。
-
-### bounds
-
-同じ配列に対して繰り返し二分探索する場合に使う。
-
-```cpp
-auto lower = [&](ll x) -> int {
-    return lower_bound(a.begin(), a.end(), x) - a.begin();
-};
-auto upper = [&](ll x) -> int {
-    return upper_bound(a.begin(), a.end(), x) - a.begin();
-};
-```
-
-インデックス取得。
-
-| 欲しい値 | 計算式 |
-|---|---|
-| x以上の最小値 | `lower(x)` |
-| xより大きい最小値 | `upper(x)` |
-| x未満の最大値 | `lower(x) - 1` |
-| x以下の最大値 | `upper(x) - 1` |
-
-個数計算。
-
-| 条件 | 個数 |
-|---|---|
-| x未満 | `lower(x)` |
-| x以下 | `upper(x)` |
-| x以上 | `n - lower(x)` |
-| xより大きい | `n - upper(x)` |
-| xと等しい | `upper(x) - lower(x)` |
-
-範囲内の個数計算。
-
-| 条件 | 個数 |
-|---|---|
-| L以上R以下 | `upper(R) - lower(L)` |
-| L以上R未満 | `lower(R) - lower(L)` |
-| Lより大きくR以下 | `upper(R) - upper(L)` |
-| Lより大きくR未満 | `lower(R) - upper(L)` |
-
-L < R を前提とする。
-L == R の場合、閉区間以外は0として扱う。
-
-個数計算では半開区間の境界の差を取るため、
-+1や-1は不要。
 
 ## ラムダ式
 
@@ -271,6 +226,7 @@ atcのdebug.hppで自作構造体を出力する際に使える。
 - DIR4 / DIR8
 - debug.hpp
 - 高速入出力
+- `lower(a, x)` / `upper(a, x)`
 
 ### スニペット
 
@@ -301,10 +257,10 @@ atcのdebug.hppで自作構造体を出力する際に使える。
 
 - [ラムダ式](ラムダ式.md)：`lambda`
 - [sort-search](sort-search.md)：`all`, `rall`
-- [lower_bound, upper_bound](lower_bound,%20upper_bound.md)：`lb`, `ub`, `lbi`, `ubi`, `bounds`
+- [lower_bound, upper_bound](lower_bound,%20upper_bound.md)：`lb`, `ub`, `lbi`, `ubi`
 - [vector-array](vector-array.md)：`vin`
 - [BFS](../分野/グラフ/BFS.md)：`inside`
 - [DFS](../分野/グラフ/DFS.md)：`inside`
-- [二分探索（答えを探すタイプ）](../分野/探索/二分探索（答えを探すタイプ）.md)：`lambda`, `bounds`
+- [二分探索（答えを探すタイプ）](../分野/探索/二分探索（答えを探すタイプ）.md)：`lambda`
 - [prefix-suffix](../分野/配列・区間/prefix-suffix.md)：`rep`, `rrep`
 - [自作構造体のdebug出力](../自作構造体のdebug出力.md)：`os`
